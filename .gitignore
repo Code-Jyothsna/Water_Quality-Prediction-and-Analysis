@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Root duplicate dataset (keep data/water_potability.csv tracked)
+/water_potability.csv
+
+# Local presentation files
+VOIS_Major_Project_PPT_Submission_Template.pdf
+Machine learning ppt content.txt

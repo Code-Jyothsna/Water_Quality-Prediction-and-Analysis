@@ -1,0 +1,197 @@
+{
+  "dataset": {
+    "total_rows": 3276,
+    "train_rows": 2620,
+    "test_rows": 656,
+    "features_count": 9,
+    "class_counts": {
+      "non_potable_0": 1998,
+      "potable_1": 1278
+    }
+  },
+  "feature_columns": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity"
+  ],
+  "feature_stats": {
+    "ph": {
+      "min": 0.0,
+      "median": 7.04,
+      "mean": 7.08,
+      "max": 14.0,
+      "missing_count": 491
+    },
+    "Hardness": {
+      "min": 47.43,
+      "median": 196.97,
+      "mean": 196.37,
+      "max": 323.12,
+      "missing_count": 0
+    },
+    "Solids": {
+      "min": 320.94,
+      "median": 20927.83,
+      "mean": 22014.09,
+      "max": 61227.2,
+      "missing_count": 0
+    },
+    "Chloramines": {
+      "min": 0.35,
+      "median": 7.13,
+      "mean": 7.12,
+      "max": 13.13,
+      "missing_count": 0
+    },
+    "Sulfate": {
+      "min": 129.0,
+      "median": 333.07,
+      "mean": 333.78,
+      "max": 481.03,
+      "missing_count": 781
+    },
+    "Conductivity": {
+      "min": 181.48,
+      "median": 421.88,
+      "mean": 426.21,
+      "max": 753.34,
+      "missing_count": 0
+    },
+    "Organic_carbon": {
+      "min": 2.2,
+      "median": 14.22,
+      "mean": 14.28,
+      "max": 28.3,
+      "missing_count": 0
+    },
+    "Trihalomethanes": {
+      "min": 0.74,
+      "median": 66.62,
+      "mean": 66.4,
+      "max": 124.0,
+      "missing_count": 162
+    },
+    "Turbidity": {
+      "min": 1.45,
+      "median": 3.96,
+      "mean": 3.97,
+      "max": 6.74,
+      "missing_count": 0
+    }
+  },
+  "sample_presets": {
+    "potable_sample": {
+      "ph": 9.45,
+      "Hardness": 145.81,
+      "Solids": 13168.53,
+      "Chloramines": 9.44,
+      "Sulfate": 310.58,
+      "Conductivity": 592.66,
+      "Organic_carbon": 8.61,
+      "Trihalomethanes": 77.58,
+      "Turbidity": 3.88
+    },
+    "non_potable_sample": {
+      "ph": 8.32,
+      "Hardness": 214.37,
+      "Solids": 22018.42,
+      "Chloramines": 8.06,
+      "Sulfate": 356.89,
+      "Conductivity": 363.27,
+      "Organic_carbon": 18.44,
+      "Trihalomethanes": 100.34,
+      "Turbidity": 4.63
+    }
+  },
+  "best_model": "Random Forest",
+  "selection_metric": "f1_score",
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.5244,
+      "precision": 0.4146,
+      "recall": 0.5312,
+      "f1_score": 0.4658,
+      "confusion_matrix": [
+        [
+          208,
+          192
+        ],
+        [
+          120,
+          136
+        ]
+      ],
+      "feature_importance": {
+        "Solids": 0.3171,
+        "Chloramines": 0.2207,
+        "Organic_carbon": 0.1532,
+        "ph": 0.1371,
+        "Sulfate": 0.0712,
+        "Trihalomethanes": 0.0438,
+        "Conductivity": 0.0326,
+        "Turbidity": 0.0129,
+        "Hardness": 0.0114
+      }
+    },
+    "Decision Tree": {
+      "accuracy": 0.6433,
+      "precision": 0.5833,
+      "recall": 0.3008,
+      "f1_score": 0.3969,
+      "confusion_matrix": [
+        [
+          345,
+          55
+        ],
+        [
+          179,
+          77
+        ]
+      ],
+      "feature_importance": {
+        "Sulfate": 0.244,
+        "ph": 0.2374,
+        "Chloramines": 0.1675,
+        "Hardness": 0.1068,
+        "Solids": 0.1015,
+        "Conductivity": 0.0529,
+        "Trihalomethanes": 0.046,
+        "Turbidity": 0.044,
+        "Organic_carbon": 0.0
+      }
+    },
+    "Random Forest": {
+      "accuracy": 0.6463,
+      "precision": 0.5566,
+      "recall": 0.4609,
+      "f1_score": 0.5043,
+      "confusion_matrix": [
+        [
+          306,
+          94
+        ],
+        [
+          138,
+          118
+        ]
+      ],
+      "feature_importance": {
+        "Sulfate": 0.1496,
+        "ph": 0.148,
+        "Hardness": 0.1232,
+        "Chloramines": 0.1168,
+        "Solids": 0.1088,
+        "Conductivity": 0.0924,
+        "Organic_carbon": 0.0883,
+        "Turbidity": 0.0881,
+        "Trihalomethanes": 0.0847
+      }
+    }
+  }
+}

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Quality Prediction &amp; Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">AI/ML Water Screening &amp; Analysis • VOIS AICTE Project</p>
+        <h1>Water Quality Prediction &amp; Analysis</h1>
+        <p class="subtitle">
+          Enter 9 physicochemical water measurements to predict potability using a leak-free Scikit-learn pipeline.
+        </p>
+      </div>
+      <div class="header-badge" aria-live="polite">
+        <span class="badge-label">Active Model</span>
+        <strong id="active-model-name">Loading...</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Predictor + Result Grid -->
+    <section class="predictor-grid" aria-label="Water Potability Predictor">
+      <!-- Input Form Card -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>Water Sample Measurements</h2>
+            <p class="card-subtitle">Fill in all 9 laboratory readings or load a sample preset.</p>
+          </div>
+          <div class="preset-actions">
+            <button type="button" class="btn btn-secondary" id="btn-preset-potable">
+              Potable Sample
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-preset-nonpotable">
+              Non-Potable Sample
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-clear-form">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <form id="prediction-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="ph">pH Value</label>
+              <input type="number" step="any" min="0" max="14" id="ph" name="ph" placeholder="e.g. 7.04" required />
+              <span class="field-hint" data-hint-for="ph">Range: 0.0 – 14.0 (neutral ~7)</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Hardness">Hardness (mg/L)</label>
+              <input type="number" step="any" min="0" id="Hardness" name="Hardness" placeholder="e.g. 196.97" required />
+              <span class="field-hint" data-hint-for="Hardness">Calcium &amp; magnesium capacity</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Solids">Total Dissolved Solids (ppm)</label>
+              <input type="number" step="any" min="0" id="Solids" name="Solids" placeholder="e.g. 20927.8" required />
+              <span class="field-hint" data-hint-for="Solids">Dissolved minerals &amp; salts</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Chloramines">Chloramines (ppm)</label>
+              <input type="number" step="any" min="0" id="Chloramines" name="Chloramines" placeholder="e.g. 7.13" required />
+              <span class="field-hint" data-hint-for="Chloramines">Disinfectant concentration</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Sulfate">Sulfate (mg/L)</label>
+              <input type="number" step="any" min="0" id="Sulfate" name="Sulfate" placeholder="e.g. 333.07" required />
+              <span class="field-hint" data-hint-for="Sulfate">Dissolved sulfate ions</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Conductivity">Conductivity (μS/cm)</label>
+              <input type="number" step="any" min="0" id="Conductivity" name="Conductivity" placeholder="e.g. 421.88" required />
+              <span class="field-hint" data-hint-for="Conductivity">Electrical conductivity</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Organic_carbon">Organic Carbon (ppm)</label>
+              <input type="number" step="any" min="0" id="Organic_carbon" name="Organic_carbon" placeholder="e.g. 14.22" required />
+              <span class="field-hint" data-hint-for="Organic_carbon">Total organic carbon (TOC)</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Trihalomethanes">Trihalomethanes (μg/L)</label>
+              <input type="number" step="any" min="0" id="Trihalomethanes" name="Trihalomethanes" placeholder="e.g. 66.62" required />
+              <span class="field-hint" data-hint-for="Trihalomethanes">Chlorination by-product</span>
+            </div>
+
+            <div class="form-field">
+              <label for="Turbidity">Turbidity (NTU)</label>
+              <input type="number" step="any" min="0" id="Turbidity" name="Turbidity" placeholder="e.g. 3.96" required />
+              <span class="field-hint" data-hint-for="Turbidity">Water cloudiness / suspended matter</span>
+            </div>
+          </div>
+
+          <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-predict">
+              Predict Potability
+            </button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Result Card -->
+      <aside class="card result-card" aria-live="polite">
+        <h2>Screening Result</h2>
+        <div id="result-placeholder" class="result-placeholder">
+          <div class="placeholder-icon" aria-hidden="true">💧</div>
+          <p>Enter water measurements or click a sample preset, then press <strong>Predict Potability</strong>.</p>
+        </div>
+
+        <div id="result-content" class="result-content hidden">
+          <div id="result-status-box" class="status-box">
+            <span class="status-tag" id="result-tag">Prediction</span>
+            <h3 id="result-label">—</h3>
+            <p class="status-meta">Predicted by <strong id="result-model">—</strong></p>
+          </div>
+
+          <div class="confidence-section">
+            <div class="confidence-row">
+              <div class="confidence-header">
+                <span>Potable (1) Confidence</span>
+                <strong id="prob-potable-text">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="prob-potable-bar" class="progress-bar progress-potable" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="confidence-row">
+              <div class="confidence-header">
+                <span>Non-Potable (0) Confidence</span>
+                <strong id="prob-nonpotable-text">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="prob-nonpotable-bar" class="progress-bar progress-nonpotable" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disclaimer-box">
+            <strong>Important Safety Notice:</strong>
+            <p id="result-disclaimer">
+              Screening estimate only. Model predictions cannot replace certified laboratory water testing for drinking safety.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Dataset & Model Analysis Section -->
+    <section class="analysis-section" aria-label="Dataset and Model Analysis">
+      <div class="section-heading">
+        <h2>Model Analysis &amp; Dataset Insights</h2>
+        <p>Metrics computed on the held-out 20% test split without data leakage (median imputation inside Scikit-learn pipelines).</p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Samples</span>
+          <strong class="kpi-value" id="kpi-total-rows">—</strong>
+          <span class="kpi-note" id="kpi-split-note">Train / Test split</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Class Balance</span>
+          <strong class="kpi-value" id="kpi-class-balance">—</strong>
+          <span class="kpi-note">Non-Potable (0) vs Potable (1)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Best Model (F1-Score)</span>
+          <strong class="kpi-value" id="kpi-best-model">—</strong>
+          <span class="kpi-note" id="kpi-best-f1">Test F1-Score</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Missing Data Handled</span>
+          <strong class="kpi-value">3 Columns</strong>
+          <span class="kpi-note">Sulfate (781), pH (491), Trihalomethanes (162)</span>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-grid">
+        <article class="card">
+          <h3>Model Performance Comparison (Test Set)</h3>
+          <div class="chart-wrapper">
+            <canvas id="modelComparisonChart"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Feature Importance (<span id="importance-model-title">Best Model</span>)</h3>
+          <div class="chart-wrapper">
+            <canvas id="featureImportanceChart"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <!-- Comparison Table & Limitations -->
+      <article class="card">
+        <h3>Detailed Classification Metrics &amp; Confusion Matrices</h3>
+        <div class="table-responsive">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Confusion Matrix (TN, FP, FN, TP)</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-table-body">
+              <tr>
+                <td colspan="6">Loading evaluation metrics...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="limitations-box">
+          <h4>Honest Limitations</h4>
+          <ul>
+            <li><strong>Class Imbalance &amp; Overlapping Features:</strong> ~61% of samples are non-potable (`0`) and chemical measurements overlap heavily across classes, keeping test accuracy around 64–65%.</li>
+            <li><strong>Missing Laboratory Indicators:</strong> The dataset has no biological or pathogen measurements (such as <em>E. coli</em>, viruses, or heavy metals like lead/arsenic).</li>
+            <li><strong>Screening Aid Only:</strong> Always rely on certified laboratory testing before declaring water safe to drink.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>AI/ML-Based Water Quality Prediction &amp; Analysis • Built with Python, Flask &amp; Scikit-learn</p>
+    </div>
+  </footer>
+</body>
+</html>
